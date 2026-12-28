@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Grupo Real — Estoque de Uniformes",
+  "short_name": "Grupo Real",
+  "description": "Consulta e controle do estoque de uniformes do Grupo Real.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f3",
+  "theme_color": "#b82420",
+  "icons": [
+    { "src": "assets/pwa-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "assets/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

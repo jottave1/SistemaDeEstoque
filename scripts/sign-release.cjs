@@ -1,0 +1,26 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const yaml = require('js-yaml');
+const { fileDigest, signaturePayload, verifyReleaseFile } = require('../update-signature.cjs');
+const root = path.join(__dirname, '..');
+(async () => {
+  const pkg = require('../package.json');
+  const folder = path.join(root, pkg.build.directories.output);
+  const manifestPath = path.join(folder, 'latest.yml');
+  const info = yaml.load(fs.readFileSync(manifestPath, 'utf8'));
+  if (info.version !== pkg.version) throw new Error('A versão do pacote não corresponde ao manifesto.');
+  const exe = info.files.find(file => file.url.endsWith('.exe'));
+  if (!exe || path.basename(exe.url) !== exe.url) throw new Error('Arquivo de atualização inválido.');
+  const exePath = path.join(folder, exe.url);
+  const digest = await fileDigest(exePath);
+  if (digest !== exe.sha512) throw new Error('O instalador não corresponde ao manifesto.');
+  const key = fs.readFileSync(path.join(root, '.release-keys', 'update-private.pem'));
+  info.grupoRealSignature = crypto.sign(null, signaturePayload(info.version, digest), key).toString('base64');
+  await verifyReleaseFile(exePath, info, fs.readFileSync(path.join(root, 'update-public-key.pem')));
+  fs.writeFileSync(manifestPath, yaml.dump(info, { lineWidth: -1 }));
+  const output = path.join(root, '..', 'dist', 'Grupo-Real-Atualizacoes', pkg.version);
+  fs.mkdirSync(output, { recursive: true });
+  for (const file of [exe.url, exe.url + '.blockmap', 'latest.yml']) fs.copyFileSync(path.join(folder, file), path.join(output, file));
+  console.log(`Versão ${pkg.version} assinada. Publique os três arquivos da pasta dist/Grupo-Real-Atualizacoes/${pkg.version} na release v${pkg.version} do GitHub.`);
+})().catch(error => { console.error(error.message); process.exitCode = 1; });

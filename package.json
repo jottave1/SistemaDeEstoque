@@ -1,0 +1,61 @@
+{
+  "name": "grupo-real-estoque",
+  "version": "1.2.4",
+  "private": true,
+  "description": "Aplicativo Windows para controle compartilhado do estoque de uniformes do Grupo Real",
+  "main": "electron-main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "prepare:pwa": "node scripts/prepare-pwa.cjs",
+    "build:windows": "node scripts/prepare-update-keys.cjs && electron-builder --win nsis --publish never && node scripts/sign-release.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.1.0",
+    "electron-builder": "26.18.0",
+    "js-yaml": "4.3.2"
+  },
+  "build": {
+    "appId": "br.com.gruporeal.estoque",
+    "productName": "Grupo Real - Estoque",
+    "asar": true,
+    "directories": {
+      "output": "release-pants-sizes"
+    },
+    "files": [
+      "index.html",
+      "app.js",
+      "styles.css",
+      "supabase-config.js",
+      "assets/**/*",
+      "electron-main.cjs",
+      "electron-preload.cjs",
+      "desktop-updates.cjs",
+      "desktop-updates-ui.js",
+      "update-signature.cjs",
+      "update-public-key.pem"
+    ],
+    "win": {
+      "icon": "assets/grupo-real.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "jottave1",
+      "repo": "GrupoRealEstoque",
+      "releaseType": "release"
+    },
+    "artifactName": "Grupo-Real-Estoque-Setup-${version}.${ext}"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  }
+}

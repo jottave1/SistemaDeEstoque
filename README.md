@@ -20,3 +20,19 @@ Aplicativo para Windows que ajuda a equipe do Grupo Real a controlar o estoque d
 ## Tecnologias
 
 A interface usa HTML, CSS e JavaScript. O Electron empacota o aplicativo para Windows e o Supabase armazena os dados compartilhados pela equipe.
+
+## Executar o código-fonte no Windows
+
+1. Instale o Node.js com npm e execute `npm ci` na raiz do projeto.
+2. Em um projeto Supabase de desenvolvimento, revise o esquema de `supabase-setup.sql` e as migrações correspondentes aos recursos que pretende usar. Confira as permissões das tabelas e do armazenamento antes de inserir dados.
+3. Copie `supabase-config.example.js` para `supabase-config.js` e preencha a URL e a chave publicável do seu projeto.
+4. No PowerShell, defina uma senha local para a sessão e inicie o aplicativo.
+
+```powershell
+$env:SENHA_LOCAL = Read-Host 'Senha local' -MaskInput
+$env:ESTOQUE_PASSWORD_HASH = (node -e "console.log(require('crypto').createHash('sha256').update(process.env.SENHA_LOCAL).digest('hex'))")
+Remove-Item Env:SENHA_LOCAL
+npm start
+```
+
+A senha controla a abertura do aplicativo. As políticas do Supabase controlam o acesso aos dados. A execução local desativa o atualizador automático. A geração de instaladores requer configuração própria de assinatura.
